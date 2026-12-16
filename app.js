@@ -25,11 +25,20 @@ function add(i){let s=$('.sizes .active').textContent,o=cart.find(c=>c.i===i&&c.
 function qty(j,d){if(!(cart[j].q+=d))cart.splice(j,1);save();bag()}
 function bag(){panel('<small>RMCF</small><h2>Shopping bag</h2>'+(cart.length?cart.map(({i,q,s},j)=>'<div class="item"><img src="p'+i+'.webp" alt=""><div><h3>'+catalog[i]+'</h3><small>'+s+' · '+money(prices[i]*q)+'</small><div class="qty"><button aria-label="Remove one" onclick="qty('+j+',-1)">−</button>'+q+'　<button aria-label="Add one" onclick="qty('+j+',1)">+</button></div></div></div>').join('')+'<h3 class="line">Subtotal <span>'+money(cart.reduce((a,c)=>a+c.q*prices[c.i],0))+'</span></h3><p style="margin-top:20px">Preview collection. Checkout is unavailable.</p>':'<p>Your bag is empty.</p>')+'<button class="action" onclick="modal.close()">Continue browsing</button>')}
 function castle(){
- main.innerHTML='<div class="stage"><div class="house"><div class="scene">'+[289,447,604,1074,1232,1390].map((x,j)=>{
+ main.innerHTML='<div class="stage"><div class="house"><div class="scene">'+[267,421,575,1109,1261,1411].map((x,j)=>{
  let i=[0,3,1,4,5,2][j];return '<a class="window" href="#look-'+i+'" style="left:'+100*x/1672+'%" aria-label="'+collections[i%3]+', '+names[i]+'"><img src="look'+i+'.webp" alt=""><span class="pin"></span><span class="tip">'+collections[i%3]+' · '+names[i]+'</span></a>'
  }).join('')+'<a class="door" href="#wardrobes" aria-label="Enter wardrobes"><span class="pin"><svg><use href="#key"/></svg></span><span class="tip">Wardrobes</span></a></div></div></div><footer><button onclick="menu()">Collections</button><strong>Choose a window to explore</strong><button onclick="location.hash=\'outfits\'">View outfits</button></footer>'
- let stage=$('.stage');stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2;if(stage.scrollWidth>stage.clientWidth+10){stage.scrollLeft=Math.max(0,stage.scrollWidth*.22-stage.clientWidth/2);$('footer strong').textContent='Swipe to explore ↔'}
- if(!reduced)for(let j=0;j<15;j++){let p=document.createElement('div');p.className='petal';$('.house').append(p);p.style.left=Math.random()*100+'%';let d=9000+Math.random()*8500;p.animate([{transform:'translate(-80px,0) rotate(0deg)'},{transform:'translate(40px,45vh) rotateX(200deg) rotate(230deg)'},{transform:'translate(145px,110vh) rotateX(560deg) rotate(530deg)'}],{duration:d,delay:-Math.random()*d,iterations:Infinity})}
+ const stage=$('.stage')
+ stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2
+ if(stage.scrollWidth>stage.clientWidth+10){
+  $('footer strong').textContent='Swipe to explore ↔'
+  const pan=document.createElement('div')
+  pan.className='pan'
+  pan.innerHTML='<button aria-label="Left wing">‹</button><button aria-label="Right wing">›</button>'
+  main.append(pan)
+  ;[...pan.children].forEach((button,i)=>button.onclick=()=>stage.scrollBy({left:(i?1:-1)*stage.clientWidth*.78,behavior:reduced?'instant':'smooth'}))
+ }
+ cleanup=animateEstate($('.scene'),reduced)
  $('.scene').onclick=e=>{let a=e.target.closest('a');if(!a||reduced||e.ctrlKey||e.metaKey)return;e.preventDefault();let scene=$('.scene');let r=a.getBoundingClientRect(),b=scene.getBoundingClientRect();gsap.to(scene,{transformOrigin:(r.left+r.width/2-b.left)+'px '+(r.top+r.height/2-b.top)+'px',scale:3,opacity:0,duration:.65,ease:'power3.inOut',onComplete:()=>{if(scene.isConnected)location.hash=a.hash}})}
 }
 function outfits(){
@@ -63,6 +72,37 @@ function render(){
  if(!reduced)gsap.fromTo(main,{opacity:0},{opacity:1,duration:.48,clearProps:'opacity'})
 }
 history.scrollRestoration='manual';onhashchange=render;render()
-function arrive(){if(done)return;done=true;gsap.killTweensOf('.track img');gsap.to('#intro',{opacity:0,duration:reduced?0:.45,onComplete:()=>$('#intro')?.remove()})}
-let visited=false;try{visited=sessionStorage.entered;sessionStorage.entered=1}catch{};if(reduced||location.hash||visited)arrive()
-else{document.querySelector('.track img').decode().catch(()=>{}).then(()=>{if(!done)gsap.to('.track img',{x:()=>innerWidth-$('.track img').offsetWidth,duration:2.6,ease:'power2.inOut',onComplete:arrive})});setTimeout(arrive,4200)}
+const intro=$('#intro')
+let sequence,exitTimer
+function arrive(){
+ if(done)return
+ done=true
+ clearTimeout(exitTimer)
+ sequence?.pause()
+ const finish=()=>{
+  intro.hidden=true
+  sequence?.cancel()
+  document.body.classList.remove('opening')
+  main.inert=false
+  $('header').inert=false
+ }
+ if(reduced)finish()
+ else intro.animate([{opacity:1},{opacity:0}],{duration:500}).onfinish=finish
+}
+async function introPlay(){
+ done=false
+ intro.hidden=false
+ main.inert=true
+ $('header').inert=true
+ document.body.classList.add('opening')
+ const rail=$('.track img')
+ try{await rail.decode()}catch{arrive();return}
+ if(done)return
+ if(!reduced)sequence=rail.animate([{transform:'translateX(0)'},{transform:'translateX(calc(100vw - 100%))'}],{duration:3250,delay:250,easing:'cubic-bezier(.52,0,.32,1)',fill:'both'})
+ exitTimer=setTimeout(arrive,reduced?2000:3850)
+}
+introPlay()
+document.addEventListener('keydown',e=>{if(!done&&e.key==='Escape')arrive()})
+$('header .logo').addEventListener('click',e=>{
+ if($('.scene')&&!e.metaKey&&!e.ctrlKey){e.preventDefault();introPlay()}
+})
