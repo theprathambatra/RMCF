@@ -1,20 +1,22 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RMCF | The Castle</title><meta name="theme-color" content="#fff9f2">
+<title>RMCF | Womenswear & Accessories</title><meta name="theme-color" content="#fff9f2">
 <link rel="preload" href="rack.webp" as="image">
 <link rel="stylesheet" href="style.css">
-<script defer src="gsap.min.js"></script><script defer src="estate.js"></script><script defer src="app.js"></script>
-</head><body>
+<script defer src="gsap.min.js"></script><script defer src="estate.js"></script><script defer src="boutique.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="store.css"></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="crown" viewBox="0 0 60 28"><path d="M9 23L4 7q13 17 14-2 8 22 12-3 4 25 12 3 1 19 14 2l-5 16Q30 20 9 23Zm0 3q21-3 42 0M28 15l2-4 2 4-2 4z"/><circle cx="4" cy="6" r="1.5"/><circle cx="56" cy="6" r="1.5"/><circle cx="18" cy="4" r="1.5"/><circle cx="42" cy="4" r="1.5"/></symbol>
 <symbol id="bag" viewBox="0 0 24 24"><path d="M4 7h16l1 15H3zM8 10V6a4 4 0 0 1 8 0v4"/></symbol>
 <symbol id="key" viewBox="0 0 24 24"><path d="M10 12a5 5 0 1 1 2 2L4 22l-3-3 2-2 1 1 2-2-1-1z"/><circle cx="16" cy="8" r="1.4"/></symbol>
-</defs></svg>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.8"/><path d="M16 16L22 22"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21S2 14 2 8.4C2 2 9 .9 12 6c3-5.1 10-4 10 2.4C22 14 12 21 12 21Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12H22M14 4l8 8-8 8"/></symbol></defs></svg>
 <header>
-<nav><button onclick="menu()" aria-label="Menu"><i></i><span>Menu</span></button><a href="#outfits">Outfits</a><a href="#wardrobes">Wardrobes</a></nav>
-<a class="logo" href="#castle" aria-label="RMCF home"><svg><use href="#crown"/></svg>RMCF</a>
-<nav><button id="sound" onclick="music()" aria-label="Toggle sound"><b>╷╽│╿╷</b><span>Sound off</span></button><button onclick="bag()" aria-label="Shopping bag"><svg><use href="#bag"/></svg><span>Bag</span> (<em id="count">0</em>)</button></nav>
+<nav><button onclick="menu()" aria-label="Menu"><i></i></button><a href="#shop">Shop</a><a href="#collections">Collections</a><a href="#outfits">Lookbook</a></nav>
+<a href="#home" class="logo" aria-label="RMCF home">RMCF</a>
+<nav><button aria-label="Search" onclick="searchStore()"><svg><use href="#search"/></svg></button><button aria-label="Wishlist" id="favorites" onclick="saved()"><svg><use href="#heart"/></svg></button><button aria-label="Shopping bag" onclick="bag()"><svg><use href="#bag"/></svg><span>(<em id="count">0</em>)</span></button></nav>
 </header>
 <main></main>
 <dialog><button class="close" aria-label="Close" onclick="this.parentNode.close()">×</button><article></article></dialog>
