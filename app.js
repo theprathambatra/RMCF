@@ -25,21 +25,37 @@ function add(i){let s=$('.sizes .active').textContent,o=cart.find(c=>c.i===i&&c.
 function qty(j,d){if(!(cart[j].q+=d))cart.splice(j,1);save();bag()}
 function bag(){panel('<small>RMCF</small><h2>Shopping bag</h2>'+(cart.length?cart.map(({i,q,s},j)=>'<div class="item"><img src="p'+i+'.webp" alt=""><div><h3>'+catalog[i]+'</h3><small>'+s+' · '+money(prices[i]*q)+'</small><div class="qty"><button aria-label="Remove one" onclick="qty('+j+',-1)">−</button>'+q+'　<button aria-label="Add one" onclick="qty('+j+',1)">+</button></div></div></div>').join('')+'<h3 class="line">Subtotal <span>'+money(cart.reduce((a,c)=>a+c.q*prices[c.i],0))+'</span></h3><p style="margin-top:20px">Preview collection. Checkout is unavailable.</p>':'<p>Your bag is empty.</p>')+'<button class="action" onclick="modal.close()">Continue browsing</button>')}
 function castle(){
- main.innerHTML='<div class="stage"><div class="house"><div class="scene">'+[267,421,575,1109,1261,1411].map((x,j)=>{
- let i=[0,3,1,4,5,2][j];return '<a class="window" href="#look-'+i+'" style="left:'+100*x/1672+'%" aria-label="'+collections[i%3]+', '+names[i]+'"><img src="look'+i+'.webp" alt=""><span class="pin"></span><span class="tip">'+collections[i%3]+' · '+names[i]+'</span></a>'
- }).join('')+'<a class="door" href="#wardrobes" aria-label="Enter wardrobes"><span class="pin"><svg><use href="#key"/></svg></span><span class="tip">Wardrobes</span></a></div></div></div><footer><button onclick="menu()">Collections</button><strong>Choose a window to explore</strong><button onclick="location.hash=\'outfits\'">View outfits</button></footer>'
- const stage=$('.stage')
- stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2
- if(stage.scrollWidth>stage.clientWidth+10){
-  $('footer strong').textContent='Swipe to explore ↔'
-  const pan=document.createElement('div')
-  pan.className='pan'
-  pan.innerHTML='<button aria-label="Left wing">‹</button><button aria-label="Right wing">›</button>'
-  main.append(pan)
-  ;[...pan.children].forEach((button,i)=>button.onclick=()=>stage.scrollBy({left:(i?1:-1)*stage.clientWidth*.78,behavior:reduced?'instant':'smooth'}))
+ const rows=[[0,3],[1,4],[2,5]]
+ const displays=rows.map((pair,row)=>pair.map((i,side)=>{
+  const label=collections[row]+' · '+names[i]
+  return `<a class="window ${side?'east':'west'} level${row}" href="#look-${i}" aria-label="${label}">
+    <span class="glazing"><img src="look${i}.webp" alt=""></span>
+    <span class="pin"></span><span class="tip">${label}</span></a>`
+ }).join('')).join('')
+ main.innerHTML=`<div class="stage"><div class="house"><div class="scene">
+ ${displays}
+ <a class="door" href="#wardrobes" aria-label="Enter wardrobes"><span class="pin"><svg><use href="#key"/></svg></span><span class="tip">Wardrobes</span></a>
+ </div></div></div><footer><button onclick="menu()">Collections</button><strong>Choose a window to explore</strong><button onclick="location.hash='outfits'">View outfits</button></footer>`
+ const scene=$('.scene')
+ const stop=animateEstate(scene,reduced)
+ let focus,deadline
+ cleanup=()=>{stop();clearTimeout(deadline);focus?.cancel()}
+ scene.onclick=e=>{
+  const a=e.target.closest('a')
+  if(!a||reduced||e.ctrlKey||e.metaKey||e.shiftKey)return
+  e.preventDefault()
+  if(focus)return
+  const r=a.getBoundingClientRect(),b=scene.getBoundingClientRect()
+  const x=r.left+r.width/2,y=r.top+r.height/2
+  scene.style.transformOrigin=(x-b.left)+'px '+(y-b.top)+'px'
+  const destination='translate('+(innerWidth/2-x)+'px,'+(innerHeight/2-y)+'px) scale(3.5)'
+  focus=scene.animate([{transform:'none',opacity:1},{transform:destination,opacity:0}],
+    {duration:600,easing:'cubic-bezier(.58,0,.3,1)',fill:'forwards'})
+  // Navigation must still complete if a device throttles animation frames.
+  const openLook=()=>{if(scene.isConnected)location.hash=a.hash}
+  focus.onfinish=openLook
+  deadline=setTimeout(openLook,680)
  }
- cleanup=animateEstate($('.scene'),reduced)
- $('.scene').onclick=e=>{let a=e.target.closest('a');if(!a||reduced||e.ctrlKey||e.metaKey)return;e.preventDefault();let scene=$('.scene');let r=a.getBoundingClientRect(),b=scene.getBoundingClientRect();gsap.to(scene,{transformOrigin:(r.left+r.width/2-b.left)+'px '+(r.top+r.height/2-b.top)+'px',scale:3,opacity:0,duration:.65,ease:'power3.inOut',onComplete:()=>{if(scene.isConnected)location.hash=a.hash}})}
 }
 function outfits(){
  main.innerHTML='<div class="heading"><small>The RMCF lookbook</small><h1>Outfits</h1><p>Select a look to shop its pieces</p></div><div class="gallery">'+names.map((n,i)=>'<a href="#look-'+i+'"><img src="look'+i+'.webp" alt="'+n+'"><small>0'+(i+1)+' / '+collections[i%3]+'</small><h3>'+n+' <i>↗</i></h3></a>').join('')+'</div>'

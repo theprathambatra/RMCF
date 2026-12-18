@@ -32,29 +32,29 @@ function animateEstate(scene,reduced){
  }
  // Pin the cloth to the mast. Integrate projected strip widths so the
  // fly edge draws inward as folds deepen, instead of stretching the silk.
- const flags=[[428,179],[577,182],[1098,189],[1246,182]].map(([x,y],i)=>{
+ const flags=[0,1].map(i=>{
   const canvas=document.createElement('canvas')
   canvas.width=312;canvas.height=360;canvas.className='silk'
-  canvas.style.left=(x-8)/16.72+'%';canvas.style.top=(y-113)/9.41+'%'
+  canvas.classList.add(i?'east':'west')
   scene.append(canvas)
   const ctx=canvas.getContext('2d');ctx.scale(3,3)
   const gold=ctx.createLinearGradient(6,0,10,0)
   ;['#392315','#f4cf91','#a0682d','#4b2a15'].forEach((v,k)=>gold.addColorStop(k/3,v))
-  ctx.fillStyle=gold;ctx.fillRect(6.7,16,2.6,100)
+  ctx.fillStyle=gold;ctx.fillRect(6.7,16,2.6,104)
   ctx.beginPath();ctx.arc(8,15,3.3,0,Math.PI*2);ctx.fill()
   return t=>{
    ctx.clearRect(9.3,0,95,120)
-   const phase=t*4.1-i*1.45+.75*Math.sin(t*1.3+i)
+   const phase=t*3.5-i*1.9+.62*Math.sin(t*1.2+i)
    const gust=.67+.23*Math.sin(t*1.6-i*.3)+.1*Math.sin(t*3.3+i)
    let x=9.3,top=21,bottom=60
    for(let k=1;k<=70;k++){
     const u=k/70,w=10*u-phase,r=18*u-1.75*phase
     const fold=.58*Math.cos(w)+.18*Math.sin(r)
     const next=x+Math.sqrt(1-fold*fold)*1.04
-    const y=21+u*(21-19*gust)+Math.pow(u,.72)*(6*Math.sin(w)+2.2*Math.cos(r)+3*Math.sin(phase*.45))
-    const b=y+39-u*(9+2*Math.cos(r))
-    const shade=fold*29+3*Math.cos(w*2)
-    ctx.fillStyle='hsl(349 47% '+(64+shade)+'%)'
+    const y=21+u*(24-22*gust)+Math.pow(u,.72)*(4*Math.sin(w)+2.2*Math.cos(r)+3*Math.sin(phase*.45))
+    const b=y+39-u*(21+2*Math.cos(r))
+    const shade=fold*22+3*Math.cos(w*2)
+    ctx.fillStyle='hsl(348 43% '+(50+shade)+'%)'
     ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(next+.38,y);ctx.lineTo(next+.38,b);ctx.lineTo(x,bottom);ctx.fill()
     ctx.fillStyle='#ffce9cad';ctx.fillRect(x,y+1.4,1.25,.9);ctx.fillRect(x,b-2.3,1.25,.9)
     x=next;top=y;bottom=b
